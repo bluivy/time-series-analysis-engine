@@ -1,5 +1,4 @@
 
-# Throughput Forecasting model
 
 A web app to automate timeseries analysis 
 
