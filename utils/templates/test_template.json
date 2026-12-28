@@ -1,0 +1,40 @@
+{
+    "tests": {
+        "ADF_test": {
+            "Name": "Augmented Dickey-Fuller Test",
+            "Hypothesis": "Null Hypothesis (H0): The time series contains a unit root and is non-stationary.\nAlternative Hypothesis (H1): The time series does not contain a unit root and is stationary around the specified deterministic component.",
+            "Threshold": 0.05,
+            "status_h0": "The test could not establish stationarity. The data may exhibit persistent changes over time.",
+            "status_h1": "The test provides evidence of stationarity under the specified test assumptions.",
+            "recommendation_h0": "Consider differencing the time series and repeating the stationarity test.",
+            "recommendation_h1": "Proceed with further time series diagnostics."
+        },
+        "Lj_box": {
+            "Name": "Ljung-Box Test",
+            "Hypothesis": "Null Hypothesis (H0): There is no autocorrelation through the tested lags.\nAlternative Hypothesis (H1): There is significant autocorrelation at one or more of the tested lags.",
+            "Threshold": 0.05,
+            "status_h0": "No statistically significant relationship between observations was detected at the tested lags.",
+            "status_h1": "Significant relationships between observations at different time lags were detected.",
+            "recommendation_h0": "Investigate other potential patterns or structures in the data.",
+            "recommendation_h1": "Examine the ACF and PACF plots to identify potentially useful lag structures."
+        },
+        "KPSS_c": {
+    "Name": "KPSS Test (Level Stationarity)",
+    "Hypothesis": "Null Hypothesis (H0): The time series is stationary around a constant mean. Alternative Hypothesis (H1): The time series is not stationary around a constant mean.",
+    "Threshold": 0.05,
+    "status_h0": "There is insufficient evidence to reject level stationarity.",
+    "status_h1": "There is statistically significant evidence against level stationarity.",
+    "recommendation_h0": "Proceed with further diagnostics. Detrending or differencing may not be necessary.",
+    "recommendation_h1": "Investigate deterministic trends, stochastic trends and structural breaks. Compare with the trend stationarity test."
+},
+"KPSS_ct": {
+    "Name": "KPSS Test (Trend Stationarity)",
+    "Hypothesis": "Null Hypothesis (H0): The time series is stationary around a deterministic linear trend. Alternative Hypothesis (H1): The time series is not stationary around a deterministic linear trend.",
+    "Threshold": 0.05,
+    "status_h0": "There is insufficient evidence to reject trend stationarity.",
+    "status_h1": "There is statistically significant evidence against trend stationarity.",
+    "recommendation_h0": "If a deterministic trend is present, consider detrending before fitting stationarity-dependent models.",
+    "recommendation_h1": "Investigate stochastic trends, structural breaks and nonlinear trends. Consider differencing if supported by further diagnostics."
+}
+    }
+}
