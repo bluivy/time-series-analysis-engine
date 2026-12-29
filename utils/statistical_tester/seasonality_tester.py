@@ -6,6 +6,20 @@ from statsmodels.tsa.stattools import acf
 from sktime.param_est.seasonality import SeasonalityACF
 
 def qs_test(series, period):
+    """Perform the QS test for seasonality at a specified period.
+
+    The test uses autocorrelations at the first two seasonal lags
+    to assess evidence of seasonal dependence.
+
+    Args:
+        series (pd.Series or np.ndarray): Univariate time series
+            or residuals from a non-seasonal ARIMA model.
+        period (int): Seasonal period to be tested.
+
+    Returns:
+       float: P-value of the QS test. Smaller values indicate
+            stronger evidence of seasonality at the specified period.
+    """
 
     n = len(series)
 
@@ -26,6 +40,22 @@ def qs_test(series, period):
 
 
 def kw_test(series, period):
+    """Perform the Kruskal-Wallis test for seasonality.
+
+    The test compares observations grouped by their position
+    within a seasonal cycle to identify systematic differences
+    between seasonal groups.
+
+    Args:
+        series (pd.Series or np.ndarray): Univariate time series
+            or residuals from a non-seasonal ARIMA model.
+        period (int): Seasonal period to be tested.
+
+    Returns:
+        float: P-value of the Kruskal-Wallis test. Smaller values
+            indicate stronger evidence of differences between
+            seasonal groups.
+    """
 
     groups = [
         series[i::period]
@@ -38,6 +68,41 @@ def kw_test(series, period):
 
 
 def ollech_webel_test(df, target_col, period):
+    """Perform an Ollech-Webel-style test for seasonality.
+
+    The function fits a non-seasonal ARIMA model to account for
+    non-seasonal time series dynamics and applies the QS and
+    Kruskal-Wallis tests to the resulting residuals.
+
+    Args:
+        df (pd.DataFrame): DataFrame containing the time series.
+        target_col (str): Name of the numerical target column.
+        period (int): Candidate seasonal period to be tested.
+
+    Returns:
+        dict: Seasonality test results containing:
+            - QS p-value (float): P-value of the QS test.
+            - KW p-value (float): P-value of the Kruskal-Wallis test.
+            - Is Seasonal (bool): Whether seasonality is detected
+              according to the specified significance thresholds.
+            - ARIMA Order (tuple): Selected non-seasonal ARIMA
+              order (p, d, q).
+
+    Raises:
+        ValueError: If the seasonal period is invalid, observations
+            are insufficient, the series contains missing or
+            non-finite values, or the series is constant.
+
+    Notes:
+        Seasonality is detected when either:
+            - QS p-value < 0.01
+            - KW p-value < 0.002
+            https://www.rdocumentation.org/packages/seastests/versions/0.15.4/topics/combined_test
+
+        This implementation requires at least five complete
+        seasonal cycles and assumes chronologically ordered,
+        equally spaced observations.
+    """
 
     series = np.asarray(df[target_col], dtype=float)
     print(type(series))
@@ -84,6 +149,15 @@ def ollech_webel_test(df, target_col, period):
 
 
 def detect_seasonality(df, filtered_list):
+    """Estimate seasonal periods using ACF on a differenced time series.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+        filtered_list (list): List of target columns.
+
+    Returns:
+        dict: Estimated seasonal period and significant candidate periods.
+    """
 
     series = df[filtered_list[0]].diff().dropna()
 

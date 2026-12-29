@@ -8,6 +8,15 @@ from statsmodels.tsa.stattools import kpss
 
 
 def augmented_dickey_fuler(df, col):
+    """Perform the Augmented Dickey-Fuller test for a unit root.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+        col (str): Target column name.
+
+    Returns:
+        float: P-value of the ADF test.
+    """
     x = df[col]
     result = adfuller(x)
     pvalue = result[1]
@@ -15,18 +24,34 @@ def augmented_dickey_fuler(df, col):
 
 
 def ljung_box_test(df, col):
+    """Perform the Ljung-Box test to assess autocorrelation.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+        col (str): Target column name.
+
+    Returns:
+        float: P-value of the Ljung-Box test.
+    """
     lb_test_result = acorr_ljungbox(df[col], lags=[10], return_df=True)
     p_value = lb_test_result["lb_pvalue"].iloc[0]
 
     return p_value
-    # return p_values
+    
 
 
 def process_df(df):
-    # print("here")
+    """Identify the date column and attempt datetime conversion.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+
+    Returns:
+        tuple: Processed DataFrame, column names, identified
+            date column and total number of columns.
+    """
     date_col = ""
     for col in df.columns:
-        # print(col)
         if df[col].dtype == "object" or df[col].dtype == "<M8[ns]":
             date_col = col
             try:
@@ -37,6 +62,17 @@ def process_df(df):
     return df, df.columns.to_list(), date_col, len(df.columns.to_list())
 
 def process_date(df):
+    
+    """Extract date-related information and assess temporal data quality.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+
+    Returns:
+        tuple: Date column, date range, observation count,
+            chronological order, missing dates, data type,
+            duplicate dates and estimated frequency.
+    """
 
     df, cols, date_col, len_cols = process_df(df)
 
@@ -121,6 +157,17 @@ def process_date(df):
 
 
 def kpss_test(df, column, regression="c"):
+    """Perform the KPSS test to assess time series stationarity.
+
+    Args:
+        df (pd.DataFrame): Input time series data.
+        column (str): Target column name.
+        regression (str): "c" for level stationarity or
+            "ct" for trend stationarity.
+
+    Returns:
+        float: P-value of the KPSS test.
+    """
 
     statistic, p_value, lags, critical_values = kpss(
         df[column].dropna(),
@@ -129,13 +176,3 @@ def kpss_test(df, column, regression="c"):
     )
 
     return p_value
-
-# df = pd.read_csv(
-#     "/home/laptop-obs-270/Documents/user_experience_ts/archive/AirPassengers.csv"
-# )
-# result = augmented_dickey_fuler(df, col="#Passengers")
-# print(result)
-# result = ljung_box_test(df, col="#Passengers")
-# print(result)
-# best_model, Aic, Bic = AIC_BIC_vals(df, cols="#Passengers")
-# print(best_model, Aic, Bic)
